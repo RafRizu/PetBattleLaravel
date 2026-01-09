@@ -1,0 +1,74 @@
+Modul Pet & Tipe Serangan
+Setiap Pet adalah representasi HP pemain. Jika kedua Pet mati, permainan berakhir.
+
+Pet Stats: HP, Element/Type, dan Status (Active/Bench).
+
+Sistem Tipe Serangan:
+
+Slash, Piercing, Magic, Blunt.
+
+Weakness type: Slash -> Piercing -> Magic -> Blunt -> Slash
+
+Tag-Team Mechanics: * Hanya 1 Pet yang berada di Field (Active).
+
+Fitur Gameplay yang Akan Dibuat (Todo List)
+Matchmaking: Menghubungkan 2 player ke satu battle_id.
+
+Turn Manager:
+
+Fungsi startTurn(): Isi ulang AP jadi 2.
+
+Fungsi endTurn(): Pindah kendali ke lawan.
+
+Action Handlers:
+
+playCard(card_id): Validasi AP -> Hitung Damage/Heal -> Cycle Card.
+
+swapPet(): Cek sisa AP -> Ubah status pet active jadi bench dan sebaliknya -> Kurangi 1 AP.
+
+Real-time Broadcast: Menggunakan Laravel Reverb untuk mengirimkan data HP Pet lawan yang berkurang secara instan ke layar pemain.
+1 Pet berada di Off-Field (Bench).
+
+Swap Action: Mengganti Pet aktif seharga 1 AP. Ini krusial jika Pet aktif HP-nya sudah sekarat.
+
+2. Modul Card & Deck Management
+Deck Composition: 1 deck berisi 12 kartu.
+
+Hand Limit: 4 kartu (Maksimal dan Minimal saat turn dimulai). Tidak ada penambahan slot hand di tengah turn kecuali ada kartu khusus "Draw".
+
+Action Point (AP): Maksimal 2 AP per turn.
+
+Kartu kuat seharga 2 AP (High Risk, High Reward).
+
+Kartu taktis seharga 1 AP (Bisa kombo 2 kartu atau 1 kartu + 1 Swap Pet).
+
+3. Sistem Rotasi (The Cycle)
+Meskipun hand limit tetap 4, sistem rotasi memastikan deck tidak stagnan:
+
+Pemain memainkan Kartu A.
+
+Efek Kartu A dijalankan (Attack/Shield/Heal).
+
+Kartu A masuk ke posisi paling bawah di urutan 12 kartu.
+
+Kartu teratas dari tumpukan deck otomatis masuk ke tangan untuk mengisi kekosongan (sehingga tangan selalu kembali ke 4 kartu jika deck masih tersedia).
+
+4. Mekanik Pertempuran (Battle Logic)
+Targeting: Serangan kartu selalu ditujukan ke Pet lawan yang sedang berada di Field.
+
+Shield Mechanics: Shield bisa diberikan ke Pet aktif. Shield akan menyerap damage sebelum HP Pet berkurang.
+
+Heal Mechanics: Kartu heal bisa menyembuhkan Pet aktif, atau mungkin ada kartu khusus yang bisa heal Pet yang sedang di bench.
+
+Win/Loss Condition: Check di setiap akhir turn; jika pet1_hp <= 0 DAN pet2_hp <= 0, maka game_over.
+
+Contoh Skenario Taktis:
+Pet aktif kamu (Tipe Slash) HP-nya tinggal 5. Lawan punya Pet tipe Blunt.
+
+Kamu punya 2 AP.
+
+Kamu gunakan 1 AP untuk Swap Pet ke Pet kedua (Tipe Piercing) yang HP-nya masih penuh.
+
+Sisa 1 AP kamu gunakan untuk kartu Shield ke Pet yang baru masuk tadi.
+
+Strategi berhasil: Pet lemah kamu selamat, Pet baru kamu sekarang punya pertahanan.
