@@ -1,13 +1,16 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\Auth\RegisterController;
-use App\Http\Controllers\Auth\LogoutController;
-use App\Http\Controllers\DashboardController;
-use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PetController;
+use App\Http\Controllers\CardController;
+use App\Http\Controllers\DeckController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\RegisterController;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
 
 Route::get('/', function () {
     return view('welcome');
@@ -57,4 +60,15 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [LogoutController::class, 'logout'])->name('logout');
+
+    // Deck Management
+    Route::get('/deck', [DeckController::class, 'index'])->name('deck.index');
+    Route::post('/deck/add/{card}', [DeckController::class, 'addCard'])->name('deck.add');
+    Route::post('/deck/remove/{card}', [DeckController::class, 'removeCard'])->name('deck.remove');
+
+    // Admin Routes (assuming admin middleware or role check)
+    Route::prefix('admin')->name('admin.')->group(function () {
+        Route::resource('pets', PetController::class);
+        Route::resource('cards', CardController::class);
+    });
 });
